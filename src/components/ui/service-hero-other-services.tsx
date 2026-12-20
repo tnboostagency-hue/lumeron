@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
+import { serviceProfile, serviceHref } from "@/lib/service-profile";
 
 type Props = {
   excludeHref: string;
@@ -16,15 +17,6 @@ function normalizePath(href: string) {
   return href.replace(/\/$/, "") || "/";
 }
 
-/** Same five lines as main nav — short labels (EN matches site IA naming). */
-const OTHER_SERVICE_LINKS = [
-  { href: "/services/data-centers", en: "Data Centers", ar: "مراكز البيانات" },
-  { href: "/services/industrial", en: "Industry 4.0", ar: "الصناعة 4.0" },
-  { href: "/services/cybersecurity", en: "Cybersecurity", ar: "الأمن السيبراني" },
-  { href: "/services/ai", en: "Artificial Intelligence", ar: "الذكاء الاصطناعي" },
-  { href: "/services/smart-infrastructure", en: "Smart Infrastructure", ar: "البنية التحتية الذكية" },
-] as const;
-
 export default function ServiceHeroOtherServices({ excludeHref, className }: Props) {
   const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -33,9 +25,9 @@ export default function ServiceHeroOtherServices({ excludeHref, className }: Pro
   const isRtl = lang === "ar";
 
   const links = useMemo(() => {
-    return OTHER_SERVICE_LINKS.filter((l) => normalizePath(l.href) !== current).map((l) => ({
-      href: l.href,
-      label: lang === "ar" ? l.ar : l.en,
+    return serviceProfile.filter((service) => serviceHref(service.slug) !== current).map((service) => ({
+      href: serviceHref(service.slug),
+      label: service.name[lang],
     }));
   }, [lang, current]);
 

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import * as THREE from 'three';
+import { serviceProfile, serviceHref } from '@/lib/service-profile';
 
 // ─── Service data ─────────────────────────────────────────────────────────────
 
@@ -25,182 +26,21 @@ interface ServiceItem {
   }[];
 }
 
-const SERVICES: ServiceItem[] = [
-  {
-    id: "ai",
-    number: "01",
-    titleEn: "Artificial Intelligence & Advanced Analytics",
-    titleAr: "الذكاء الاصطناعي والتحليلات المتقدمة",
-    descEn: "Advanced AI systems — from Arabic-native LLMs to industrial edge inference — transforming data into sovereign national intelligence.",
-    descAr: "أنظمة ذكاء اصطناعي متقدمة — من نماذج اللغة العربية الأصيلة إلى الاستدلال الصناعي على الحافة — تحول البيانات إلى ذكاء وطني سيادي.",
-    link: "/services/ai",
-    color: "#3ec8ba",
-    steps: [
-      {
-        iconPath: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z",
-        headingEn: "Arabic-Native Language Models",
-        headingAr: "نماذج لغة عربية أصيلة",
-        bodyEn: "Custom LLMs fine-tuned on Arabic corpora delivering culturally aligned intelligence for government and enterprise workloads.",
-        bodyAr: "نماذج لغوية مخصصة مدربة على مجموعات البيانات العربية لتقديم ذكاء متوافق ثقافياً للأحمال الحكومية والمؤسسية.",
-      },
-      {
-        iconPath: "M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z",
-        headingEn: "Industrial Edge AI",
-        headingAr: "الذكاء الاصطناعي الصناعي على الحافة",
-        bodyEn: "Real-time inference at the edge for manufacturing, energy, and logistics — reducing latency while keeping data within sovereign boundaries.",
-        bodyAr: "استدلال فوري على الحافة لقطاعات التصنيع والطاقة واللوجستيات مع الحفاظ على البيانات داخل الحدود السيادية.",
-      },
-      {
-        iconPath: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z",
-        headingEn: "AI-Driven Automation",
-        headingAr: "الأتمتة المدفوعة بالذكاء الاصطناعي",
-        bodyEn: "Intelligent process automation and computer-vision pipelines streamlining operations across every vertical.",
-        bodyAr: "أتمتة ذكية للعمليات وخطوط رؤية الحاسوب تُبسّط العمليات عبر جميع القطاعات.",
-      },
-    ],
-  },
-  {
-    id: "data-centers",
-    number: "02",
-    titleEn: "Digital Infrastructure & Data Centers",
-    titleAr: "البنية التحتية الرقمية ومراكز البيانات",
-    descEn: "Sovereign hyperscale data centers and digital infrastructure anchoring national digital independence with compute power built for hyper-scale intelligence.",
-    descAr: "مراكز بيانات سيادية فائقة النطاق وبنية تحتية رقمية ترسخ الاستقلال الرقمي الوطني.",
-    link: "/services/data-centers",
-    color: "#229388",
-    steps: [
-      {
-        iconPath: "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z",
-        headingEn: "Hyperscale Infrastructure",
-        headingAr: "البنية التحتية فائقة النطاق",
-        bodyEn: "Tier IV facilities delivering 99.999% uptime with green-energy cooling and NCA-compliant architecture.",
-        bodyAr: "مرافق من الدرجة الرابعة تقدم نسبة تشغيل 99.999٪ مع تبريد بالطاقة الخضراء وهندسة متوافقة.",
-      },
-      {
-        iconPath: "M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z",
-        headingEn: "Sovereign Cloud Fabric",
-        headingAr: "نسيج السحابة السيادي",
-        bodyEn: "Multi-availability-zone cloud fabric keeping all data on-Kingdom and under full regulatory control.",
-        bodyAr: "نسيج سحابي متعدد مناطق التوافر يحافظ على جميع البيانات داخل المملكة تحت السيطرة التنظيمية.",
-      },
-      {
-        iconPath: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
-        headingEn: "Edge & Colocation",
-        headingAr: "الحافة والاستضافة المشتركة",
-        bodyEn: "Distributed edge nodes and colocation pods bringing low-latency compute to every region of the Kingdom.",
-        bodyAr: "عقد حافة موزعة تجلب الحوسبة منخفضة الكمون إلى كل منطقة في المملكة.",
-      },
-    ],
-  },
-  {
-    id: "industrial",
-    number: "03",
-    titleEn: "Industrial Digitalization (Industry 4.0)",
-    titleAr: "التحول الصناعي الرقمي (الصناعة 4.0)",
-    descEn: "Bridging deep industrial experience with cutting-edge digital operations — IIoT, digital twins, and smart factory integration for world-class operational efficiency.",
-    descAr: "ربط خبرة صناعية عميقة بالعمليات الرقمية المتطورة — إنترنت الأشياء الصناعي والتوائم الرقمية وتكامل المصانع الذكية.",
-    link: "/services/industrial",
-    color: "#1a8077",
-    steps: [
-      {
-        iconPath: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z",
-        headingEn: "Smart Factory Integration",
-        headingAr: "تكامل المصنع الذكي",
-        bodyEn: "IIoT platforms connecting OT and IT systems for real-time visibility, predictive maintenance, and zero-defect production.",
-        bodyAr: "منصات IIoT تربط أنظمة OT وIT لتحقيق الرؤية الفورية والصيانة التنبؤية والإنتاج بدون عيوب.",
-      },
-      {
-        iconPath: "M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z",
-        headingEn: "Digital Twin Operations",
-        headingAr: "عمليات التوأم الرقمي",
-        bodyEn: "High-fidelity digital twins of industrial assets enabling simulation-driven optimisation and risk-free testing.",
-        bodyAr: "توائم رقمية عالية الدقة للأصول الصناعية تُمكّن من التحسين القائم على المحاكاة والاختبار الخالي من المخاطر.",
-      },
-      {
-        iconPath: "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
-        headingEn: "Workforce Capability Building",
-        headingAr: "بناء قدرات القوى العاملة",
-        bodyEn: "Structured training and Saudisation programs ensuring local talent operates and evolves national industrial assets.",
-        bodyAr: "برامج تدريب منظمة وسعودة تضمن قيام المواهب المحلية بتشغيل وتطوير الأصول الصناعية الوطنية.",
-      },
-    ],
-  },
-  {
-    id: "cybersecurity",
-    number: "04",
-    titleEn: "Cybersecurity & Digital Trust",
-    titleAr: "الأمن السيبراني والثقة الرقمية",
-    descEn: "End-to-end security posture management, 24/7 SOC operations, and cyber resilience aligned with NCA standards and national frameworks.",
-    descAr: "إدارة شاملة للمكانة الأمنية وعمليات مركز العمليات الأمنية والصمود السيبراني المتوافق مع معايير الهيئة الوطنية للأمن السيبراني.",
-    link: "/services/cybersecurity",
-    color: "#3ec8ba",
-    steps: [
-      {
-        iconPath: "M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z",
-        headingEn: "24/7 SOC Operations",
-        headingAr: "عمليات مركز العمليات الأمنية 24/7",
-        bodyEn: "Round-the-clock threat monitoring, detection, and response with Saudi-certified analysts and AI-augmented triage.",
-        bodyAr: "مراقبة التهديدات واكتشافها والاستجابة لها على مدار الساعة مع محللين سعوديين معتمدين وفرز معزز بالذكاء الاصطناعي.",
-      },
-      {
-        iconPath: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
-        headingEn: "Zero-Trust Architecture",
-        headingAr: "معمارية انعدام الثقة",
-        bodyEn: "Identity-centric zero-trust frameworks protecting every endpoint, workload, and data flow across hybrid environments.",
-        bodyAr: "أطر انعدام الثقة المتمحورة حول الهوية لحماية كل نقطة نهاية وحمل عمل وتدفق بيانات عبر البيئات الهجينة.",
-      },
-      {
-        iconPath: "M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-4h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z",
-        headingEn: "NCA Compliance",
-        headingAr: "الامتثال لهيئة الأمن السيبراني",
-        bodyEn: "Full-stack compliance advisory and implementation aligned with NCA ECC, CSCC, and international ISO frameworks.",
-        bodyAr: "استشارات وتنفيذ الامتثال الشامل المتوافق مع معايير هيئة الأمن السيبراني والأطر الدولية.",
-      },
-    ],
-  },
-  {
-    id: "smart-infra",
-    number: "05",
-    titleEn: "Smart Infrastructure & Connectivity",
-    titleAr: "البنية التحتية الذكية والاتصالات",
-    descEn: "Comprehensive smart infrastructure, managed connectivity, and 24/7 operations delivering guaranteed SLAs across your entire digital estate.",
-    descAr: "بنية تحتية ذكية شاملة واتصالات مدارة وعمليات على مدار الساعة مع اتفاقيات مستوى خدمة مضمونة عبر منظومتك الرقمية.",
-    link: "/services/smart-infrastructure",
-    color: "#229388",
-    steps: [
-      {
-        iconPath: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z",
-        headingEn: "Proactive Infrastructure Management",
-        headingAr: "إدارة البنية التحتية الاستباقية",
-        bodyEn: "AI-driven monitoring and automated remediation keeping your infrastructure healthy before incidents arise.",
-        bodyAr: "مراقبة مدفوعة بالذكاء الاصطناعي وإصلاح تلقائي للحفاظ على صحة بنيتك التحتية قبل وقوع الحوادث.",
-      },
-      {
-        iconPath: "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 9h-2V5h2v6zm0 4h-2v-2h2v2z",
-        headingEn: "Guaranteed SLA Delivery",
-        headingAr: "تسليم اتفاقيات مستوى الخدمة المضمونة",
-        bodyEn: "Contractually backed SLAs with transparent dashboards giving clients real-time visibility into every commitment.",
-        bodyAr: "اتفاقيات مستوى خدمة مدعومة تعاقدياً مع لوحات معلومات شفافة تمنح العملاء رؤية فورية لكل التزام.",
-      },
-      {
-        iconPath: "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
-        headingEn: "Dedicated Support Teams",
-        headingAr: "فرق دعم مخصصة",
-        bodyEn: "Bilingual Saudi-staffed support teams providing Tier 1–3 assistance with deep context of your environment.",
-        bodyAr: "فرق دعم سعودية ثنائية اللغة تقدم مساعدة من الطبقة 1-3 بمعرفة عميقة ببيئتك.",
-      },
-    ],
-  },
+const icons = [
+  "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z",
+  "M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z",
+  "M12 1L3 5v6c0 5.55 3.84 10.74 9 12c5.16-1.26 9-6.45 9-12V5l-9-4z",
 ];
-
-const SERVICE_DISPLAY_ORDER = ["data-centers", "industrial", "cybersecurity", "ai", "smart-infra"] as const;
-const ORDERED_SERVICES: ServiceItem[] = SERVICE_DISPLAY_ORDER
-  .map((id, idx) => {
-    const match = SERVICES.find((s) => s.id === id);
-    if (!match) return null;
-    return { ...match, number: String(idx + 1).padStart(2, "0") };
-  })
-  .filter((s): s is ServiceItem => s !== null);
+const ORDERED_SERVICES: ServiceItem[] = serviceProfile.map((service, index) => ({
+  id: service.id, number: String(index + 1).padStart(2, "0"),
+  titleEn: service.name.en, titleAr: service.name.ar,
+  descEn: service.summary.en, descAr: service.summary.ar,
+  link: serviceHref(service.slug), color: service.color,
+  steps: service.offerings.slice(0, 3).map((item, i) => ({
+    iconPath: icons[i], headingEn: item.name.en, headingAr: item.name.ar,
+    bodyEn: item.body.en, bodyAr: item.body.ar,
+  })),
+}));
 
 // ─── Per-service 3D animations ────────────────────────────────────────────────
 
@@ -581,11 +421,11 @@ function ServiceCanvas({ serviceId, color }: { serviceId: string; color: string 
     const clock = new THREE.Clock();
     let animFn: (t: number) => void;
     switch (id) {
-      case "ai": animFn = buildAIScene(threeCol, scene); break;
+      case "managed-services": animFn = buildManagedScene(threeCol, scene); break;
       case "data-centers": animFn = buildDataCentersScene(threeCol, scene); break;
       case "industrial": animFn = buildIndustrialScene(threeCol, scene); break;
       case "cybersecurity": animFn = buildCybersecScene(threeCol, scene); break;
-      case "smart-infra": animFn = buildManagedScene(threeCol, scene); break;
+      case "smart-infra": animFn = buildAIScene(threeCol, scene); break;
       default: animFn = buildAIScene(threeCol, scene);
     }
 
@@ -736,8 +576,8 @@ export default function ServicesCarousel() {
         </h2>
         <p className={`mt-4 text-[16px] sm:text-[18px] text-gray-500 max-w-[680px] leading-[1.65] ${isAr ? 'text-right' : ''}`}>
           {isAr
-            ? 'تسريع الاقتصاد الرقمي من خلال بنية تحتية مرنة وخدمات مدارة وابتكارات متطورة.'
-            : 'Accelerating the digital economy through resilient infrastructure, managed services, and cutting-edge innovations.'}
+            ? 'خمس قدرات متكاملة، من الاستشارة والتصميم إلى التنفيذ والتشغيل والدعم.'
+            : 'Five connected capabilities, from advice and design to build, operation and support.'}
         </p>
       </div>
 

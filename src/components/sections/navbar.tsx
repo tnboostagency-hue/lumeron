@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import ContactModal from "@/components/sections/contact-modal";
 import { useLanguage } from "@/context/LanguageContext";
+import { serviceProfile, serviceHref } from "@/lib/service-profile";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -16,22 +17,10 @@ const Navbar = () => {
   const [logoEntered, setLogoEntered] = useState(false);
   const { lang, t, setLanguage } = useLanguage();
 
-  const serviceLinks = [
-    { name: t.services.dataCenters, href: "/services/data-centers" },
-    { name: t.services.cybersecurity, href: "/services/cybersecurity" },
-    { name: t.services.industrial, href: "/services/industrial" },
-    { name: t.services.ai, href: "/services/ai" },
-    { name: t.services.smartInfra, href: "/services/smart-infrastructure" },
-  ];
-
-  // Desktop dropdown uses compact labels only.
-  const desktopServiceLinks = [
-    { name: "Data Centers", href: "/services/data-centers" },
-    { name: "Industry 4.0", href: "/services/industrial" },
-    { name: "Cybersecurity", href: "/services/cybersecurity" },
-    { name: "Artificial Intelligence", href: "/services/ai" },
-    { name: "Smart Infrastructure", href: "/services/smart-infrastructure" },
-  ];
+  const serviceLinks = serviceProfile.map((service) => ({
+    name: service.name[lang], href: serviceHref(service.slug),
+  }));
+  const desktopServiceLinks = serviceLinks;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);

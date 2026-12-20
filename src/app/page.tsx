@@ -4,6 +4,7 @@ import { useState } from "react";
 import Navbar from "@/components/sections/navbar";
 import Hero from "@/components/sections/hero";
 import ServicesCarousel from "@/components/sections/services-carousel";
+import AiDataFabric from "@/components/sections/ai-data-fabric";
 import MissionStatement from "@/components/sections/mission-statement";
 import OurClients from "@/components/sections/Our-clients";
 import StrategyAllies from "@/components/sections/strategy-allies";
@@ -26,6 +27,7 @@ export default function Home() {
       <Hero />
       <GlobalPresence />
       <ServicesCarousel />
+      <AiDataFabric />
       <SlidingTagsSection />
       <MissionStatement />
       <OurClients />

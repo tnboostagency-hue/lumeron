@@ -160,8 +160,8 @@ const terms = [
   { label: "Smart Infrastructure", href: "/services/smart-infrastructure", _quote: "", icon: iconSmartInfrastructure },
   { label: "Augmented Reality", href: "/services/innovations", _quote: "", icon: iconAugmentedReality },
   { label: "Robotics", href: "/services/industrial", _quote: "", icon: iconRobotics },
-  { label: "Artificial Intelligence", href: "/services/ai", _quote: "", icon: iconArtificialIntelligence },
-  { label: "Data Analysis", href: "/services/ai", _quote: "", icon: iconDataAnalysis },
+  { label: "Artificial Intelligence", href: "/#ai-data", _quote: "", icon: iconArtificialIntelligence },
+  { label: "Data Analysis", href: "/#ai-data", _quote: "", icon: iconDataAnalysis },
   { label: "GRC", href: "/services/cybersecurity", _quote: "", icon: iconGRC },
   { label: "Cloud Security", href: "/services/cybersecurity", _quote: "", icon: iconCloudSecurity },
 ];
