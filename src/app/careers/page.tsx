@@ -5,7 +5,7 @@ import Navbar from "@/components/sections/navbar";
 import Footer from "@/components/sections/footer";
 import ContactModal from "@/components/sections/contact-modal";
 import PageWrapper from "@/components/ui/page-wrapper";
-import { ChevronDown, MapPin, Briefcase, Clock, Send, Newspaper } from "lucide-react";
+import { ChevronDown, MapPin, Briefcase, Clock, Send } from "lucide-react";
 
 interface Job {
   id: string;
@@ -14,16 +14,6 @@ interface Job {
   location: string;
   type: string;
   description: string;
-}
-
-interface FeedItem {
-  id: string;
-  type: "job" | "news";
-  title: string;
-  category: string;
-  excerpt: string;
-  date: string;
-  href: string;
 }
 
 function mapApiJob(row: Record<string, unknown>): Job {
@@ -41,7 +31,7 @@ export default function CareersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [jobsLoading, setJobsLoading] = useState(true);
-  const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
+  const [jobsError, setJobsError] = useState(false);
   const [openJobId, setOpenJobId] = useState<string | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
@@ -62,35 +52,14 @@ export default function CareersPage() {
       try {
         const r = await fetch("/api/jobs", { cache: "no-store" });
         const d = await r.json();
+        if (!r.ok || d.error || !Array.isArray(d.jobs)) throw new Error("Jobs unavailable");
         if (cancelled) return;
-        const list = Array.isArray(d.jobs) ? d.jobs.map((row: Record<string, unknown>) => mapApiJob(row)) : [];
+        const list = d.jobs.map((row: Record<string, unknown>) => mapApiJob(row));
         setJobs(list);
       } catch {
-        if (!cancelled) setJobs([]);
+        if (!cancelled) setJobsError(true);
       } finally {
         if (!cancelled) setJobsLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const r = await fetch("/api/feed", { cache: "no-store" });
-        const d = await r.json();
-        if (cancelled) return;
-        const list = Array.isArray(d.items) ? d.items : [];
-        setFeedItems(
-          list
-            .filter((item: FeedItem) => item.type === "news")
-            .slice(0, 3)
-        );
-      } catch {
-        if (!cancelled) setFeedItems([]);
       }
     })();
     return () => {
@@ -171,27 +140,6 @@ export default function CareersPage() {
           </div>
         </section>
 
-        {/* NEWS FEED */}
-        {feedItems.length > 0 && (
-          <section className="py-14 bg-white border-t border-[#e2e8f0]">
-            <div className="container mx-auto px-6 md:px-8">
-              <div className="flex items-center gap-2 mb-6">
-                <Newspaper size={15} className="text-[#229388]" />
-                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#229388]">Latest from News Feed</p>
-              </div>
-              <div className="grid md:grid-cols-3 gap-4">
-                {feedItems.map((item) => (
-                  <a key={item.id} href={item.href} className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-5 hover:bg-white hover:shadow-sm transition-all">
-                    <p className="text-[11px] uppercase tracking-[0.08em] text-[#229388] font-semibold mb-2">{item.category}</p>
-                    <h3 className="text-[15px] font-semibold text-[#111827] leading-snug mb-2">{item.title}</h3>
-                    <p className="text-[12px] text-[#64748b] leading-relaxed line-clamp-3">{item.excerpt}</p>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
         {/* OPEN POSITIONS */}
         <section id="openings" className="py-28 bg-[#f8fafc] border-t border-[#e2e8f0]">
           <div className="container mx-auto px-6 md:px-8">
@@ -211,17 +159,22 @@ export default function CareersPage() {
                   Loading open positions…
                 </div>
               )}
-              {!jobsLoading && jobs.length === 0 && (
+              {!jobsLoading && jobsError && (
+                <p className="rounded-2xl border border-[#e2e8f0] bg-white px-7 py-12 text-center text-[14px] text-[#64748b]" role="status">
+                  We couldn’t load open positions right now. Please check back shortly.
+                </p>
+              )}
+              {!jobsLoading && !jobsError && jobs.length === 0 && (
                 <div className="rounded-2xl border border-[#e2e8f0] bg-white px-7 py-14 text-center max-w-xl">
                   <p className="font-semibold text-[#111827] text-[17px] mb-2" style={{ fontFamily: '"Avenir Next Arabic","Inter",sans-serif' }}>
                     No open positions at the moment
                   </p>
                   <p className="text-[14px] text-[#64748b] leading-relaxed">
-                    Roles you publish in the admin portal (as visible) show up here automatically. Check back soon or use Get in Touch below.
+                    Check back for future opportunities at Lumeron.
                   </p>
                 </div>
               )}
-              {!jobsLoading && jobs.map((job) => (
+              {!jobsLoading && !jobsError && jobs.map((job) => (
                 <div key={job.id} className="bg-white rounded-2xl border border-[#e2e8f0] overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
                   {/* Job header */}
                   <div className="p-7">
